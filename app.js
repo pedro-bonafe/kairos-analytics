@@ -1,6 +1,6 @@
 /* ==========================================================================
    Landing — render de secciones, elementos gráficos animados, navegación,
-   tema y modal de demos. Todo el contenido sale de data.js.
+   tema y enlaces a /casos. Todo el contenido sale de data.js.
    ========================================================================== */
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
@@ -327,7 +327,7 @@
         </div>
         <div class="label eje-incluye">qué incluye</div>
         <ul class="chips-list">${s.items.map((it) => `<li><b>${esc(it[0])}</b><span>${esc(it[1])}</span></li>`).join("")}</ul>
-        <a class="btn btn-secondary btn-sm eje-demos" href="demo/">Ver demos <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-secondary btn-sm eje-demos" href="casos/#${s.verbo}">Ver problemas que resolvimos <span class="arrow" aria-hidden="true">→</span></a>
       </div>`;
   }
   tabKeys(ejesTabs, ".eje-tab", (b, focus) => showEje(+b.dataset.i, focus));
@@ -432,10 +432,10 @@
     html += `<div class="label sector-sub">casos</div>`;
     if (!v.grupos.length) html += `
       <div class="sin-caso">
-        <p>Todavía no publicamos un caso de ${esc(v.nombre.toLowerCase())}. Los problemas se parecen a los de otros sectores, y los sistemas de las demos se adaptan a tu operación.</p>
+        <p>Todavía no publicamos un caso de ${esc(v.nombre.toLowerCase())}. Los problemas se parecen a los de otros sectores, y lo que construimos se adapta a tu operación.</p>
         <div class="actions">
           <a class="btn btn-primary btn-sm" href="#contacto">Hacer el diagnóstico</a>
-          <a class="btn btn-secondary btn-sm" href="demo/">Ver las demos <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-secondary btn-sm" href="casos/">Ver problemas que resolvimos <span class="arrow" aria-hidden="true">→</span></a>
         </div>
       </div>`;
     v.grupos.forEach((g) => {
@@ -511,15 +511,21 @@
   selectAmbito(AMBITOS[0].id);
 
   /* ------------------------------------------------------------------------
-     Las demos viven en /demo. Los enlaces viejos (index.html#demo-costeo)
-     se redirigen a la misma demo en la página nueva.
+     Enlaces con hash:
+     - #caso-<vertical> (desde /casos): abre ese subsector en Sectores y casos.
+     - #demo-<clave> (enlaces viejos): las demos viven en /casos.
      ------------------------------------------------------------------------ */
-  function demoFromHash() {
+  function fromHash() {
     const dm = location.hash.match(/^#demo-(\w+)$/);
-    if (dm) location.replace(`demo/#demo-${dm[1]}`);
+    if (dm) return location.replace(`casos/#demo-${dm[1]}`);
+    const cm = location.hash.match(/^#caso-([\w-]+)$/);
+    if (cm && VERTICALES.some((v) => v.id === cm[1])) {
+      selectVertical(cm[1]);
+      $("#casos").scrollIntoView();
+    }
   }
-  addEventListener("hashchange", demoFromHash);
-  demoFromHash();
+  addEventListener("hashchange", fromHash);
+  fromHash();
 
   /* ------------------------------------------------------------------------
      Contacto: arma el correo y lo abre en el cliente de correo

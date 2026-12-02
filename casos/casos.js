@@ -1,7 +1,9 @@
 /* ==========================================================================
-   Página de demos (/demo): galería y modal. El contenido sale de data.js y
-   las demos de demos.js, los mismos archivos que usa la landing.
-   Enlace directo a una demo: /demo/#demo-costeo, #demo-reclamos, etc.
+   Página "Problemas que resolvimos" (/casos): historias problema → solución
+   agrupadas por eje, con las demos como apoyo en un modal. El contenido sale
+   de data.js (HISTORIAS, VERTICALES, SERVICIOS) y las demos de demos.js.
+   Enlaces directos: /casos/#medir (un eje), /casos/#caja (una historia),
+   /casos/#demo-costeo (abre la demo).
    ========================================================================== */
 (function () {
   const $ = (s, el = document) => el.querySelector(s);
@@ -41,22 +43,65 @@
   addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), { passive: true });
 
   /* ------------------------------------------------------------------------
-     Galería: una tarjeta por demo, agrupadas por sector
+     Historias: una por problema, agrupadas por eje (Conectar, Medir, Construir)
      ------------------------------------------------------------------------ */
   const PROYECTOS = VERTICALES.flatMap((v) => v.grupos.flatMap((g) => g.proyectos.map((p) => ({ ...p, vertical: v }))));
-  const verboServicio = Object.fromEntries(SERVICIOS.map((s) => [s.id, s.verbo]));
+  const proyecto = Object.fromEntries(PROYECTOS.map((p) => [p.id, p]));
   const conDemo = PROYECTOS.filter((p) => p.demo);
-  $("#demoCount").textContent = conDemo.length;
-  $("#demoTiles").innerHTML = conDemo.map((p, i) => `
-    <article class="tile reveal" style="--d:${i * 60}ms">
-      <div class="tile-top">
-        <span class="label-sm">${esc(p.vertical.nombre.toLowerCase())} · ${p.servicios.map((id) => verboServicio[id]).join(" + ")}</span>
-        <span class="tile-n label-sm">0${i + 1}</span>
-      </div>
-      <h3>${esc(p.demoTitulo)}</h3>
-      <p>${esc(p.demoQue)}</p>
-      <button class="tile-btn" data-demo="${p.demo}">Abrir demo <span class="arrow" aria-hidden="true">→</span></button>
-    </article>`).join("");
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const lista = (arr) => `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+
+  function historia(h, n) {
+    const p = proyecto[h.caso];
+    const propuesta = p && p.estado === "prop"; // todavía no está construido: se cuenta en futuro
+    const demos = (h.demos || []).map((k) => conDemo.find((x) => x.demo === k)).filter(Boolean);
+    return `
+      <article class="historia reveal" id="${h.id}">
+        <div class="historia-problema">
+          <div class="label-sm">${String(n).padStart(2, "0")} · el problema</div>
+          <h3>${esc(h.problema)}</h3>
+          <div class="historia-bloque"><b>¿te suena?</b>${lista(h.teSuena)}</div>
+        </div>
+        <div class="historia-flecha" aria-hidden="true"><svg viewBox="0 0 48 16" width="48" height="16"><path d="M0 8h44M37 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <div class="historia-solucion">
+          <div class="label-sm">${propuesta ? "lo que proponemos" : "lo que hicimos"}</div>
+          <p>${esc(h.hicimos)}</p>
+          <div class="historia-bloque"><b>${propuesta ? "qué va a cambiar" : "qué cambia"}</b>${lista(h.cambia)}</div>
+        </div>
+        <div class="historia-pie">
+          <dl>
+            <div><dt>dónde lo vimos</dt><dd>${esc(h.visto)}</dd></div>
+            <div><dt>pasa también en</dt><dd>${esc(cap(h.tambien))}</dd></div>
+          </dl>
+          <div class="actions">
+            ${demos.map((d) => `<button class="btn btn-secondary btn-sm" type="button" data-demo="${d.demo}" title="Demo con datos ficticios: ${esc(d.demoTitulo)}">${demos.length > 1 ? esc(d.demoTitulo) : "Ver cómo funciona"} <span class="arrow" aria-hidden="true">→</span></button>`).join("")}
+            ${p ? `<a class="link-btn" href="../#caso-${p.vertical.id}">Ver el caso completo</a>` : ""}
+          </div>
+        </div>
+      </article>`;
+  }
+
+  let n = 0;
+  $("#historiasCount").textContent = HISTORIAS.length;
+  $("#casosEjes").innerHTML = SERVICIOS.map((s, i) => {
+    const k = HISTORIAS.filter((h) => h.eje === s.id).length;
+    return k ? `<a href="#${s.verbo}"><span class="label-sm">0${i + 1}</span> ${esc(cap(s.verbo))} <span class="label-sm">${k}</span></a>` : "";
+  }).join("");
+  $("#historias").innerHTML = SERVICIOS.map((s, i) => {
+    const hs = HISTORIAS.filter((h) => h.eje === s.id);
+    if (!hs.length) return "";
+    return `
+      <section class="casos-eje${i % 2 ? " section-alt" : ""}" id="${s.verbo}" aria-labelledby="t-${s.verbo}">
+        <div class="wrap">
+          <div class="casos-eje-head">
+            <div class="label">0${i + 1} · ${esc(s.t.toLowerCase())}</div>
+            <h2 id="t-${s.verbo}">${esc(cap(s.verbo))}.</h2>
+            <p class="lead">${esc(s.frase)}</p>
+          </div>
+          <div class="historias">${hs.map((h) => historia(h, ++n)).join("")}</div>
+        </div>
+      </section>`;
+  }).join("");
 
   const io = "IntersectionObserver" in window && !reduced
     ? new IntersectionObserver((ents) => ents.forEach((en) => {
@@ -122,4 +167,8 @@
   }
   addEventListener("hashchange", demoFromHash);
   demoFromHash();
+
+  // Las historias se dibujan con JS: si se llegó con #caja o #medir, ir ahí
+  const destino = location.hash.length > 1 && !location.hash.startsWith("#demo-") && document.getElementById(location.hash.slice(1));
+  if (destino) requestAnimationFrame(() => destino.scrollIntoView());
 })();
