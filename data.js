@@ -500,6 +500,182 @@ const VERTICALES = [
 ];
 
 /* --------------------------------------------------------------------------
+   Problemas que resolvimos (página /casos). Cada historia parte de un
+   problema que cualquier empresa u organismo reconoce y cuenta qué hicimos.
+   `eje` es el id de SERVICIOS donde se agrupa. `caso` es el id del proyecto
+   en VERTICALES: de ahí salen el estado (una propuesta se cuenta en futuro)
+   y el enlace al caso completo. `demos` son claves de demos.js (opcional).
+   Mismas cautelas que los casos: sin nombre de cliente y sin cifras de
+   impacto que no estén medidas.
+   -------------------------------------------------------------------------- */
+const HISTORIAS = [
+  // ---------- Conectar ----------
+  {
+    id: "documentos", eje: "integracion", caso: "cruce",
+    problema: "Los documentos llegan en PDF y alguien los pasa a mano.",
+    teSuena: [
+      "Informes, facturas o certificados que llegan en decenas de formatos",
+      "Una persona dedicada a transcribir y controlar",
+      "Errores de tipeo que aparecen recién cuando ya cuestan plata",
+    ],
+    visto: "Exportador agroindustrial · 25 formatos de informe de laboratorio",
+    hicimos: "Un flujo automático que recibe cada informe, lo lee con un modelo de lenguaje y carga el resultado en el sistema, con un semáforo que indica para qué destino sirve cada lote. La persona revisa lo dudoso en lugar de tipearlo todo.",
+    cambia: [
+      "La carga deja de depender de una persona",
+      "El resultado entra directo al sistema, listo para usar",
+      "El mismo flujo sirve para otros documentos que hoy se tipean",
+    ],
+    tambien: "facturas de proveedores, remitos, certificados de calidad, expedientes",
+    demos: ["cruce"],
+  },
+  {
+    id: "planillas", eje: "integracion", caso: "plataforma",
+    problema: "Hay planillas que un área no va a dejar de usar.",
+    teSuena: [
+      "El sistema nuevo existe, pero el equipo sigue en su planilla",
+      "Dos versiones del mismo dato que no coinciden",
+      "Migrar todo de golpe es un riesgo que nadie quiere correr",
+    ],
+    visto: "Gobierno provincial · plataforma en uso diario por las áreas",
+    hicimos: "En lugar de obligar a cambiar, sincronizamos esas planillas con la base común cada hora y migramos el sistema previo sin cortar el servicio. Cada área se suma a su ritmo.",
+    cambia: [
+      "La conducción ve el dato consolidado aunque el área siga en su planilla",
+      "Más de 2.200 gestiones migradas y activas",
+      "El cambio de herramienta se hace por etapas, sin corte",
+    ],
+    tambien: "empresas con sucursales, áreas comerciales, equipos de campo",
+  },
+  {
+    id: "informes", eje: "integracion", caso: "agenteGestiones",
+    problema: "El dato existe, pero para verlo hay que pedir un informe.",
+    teSuena: [
+      "La respuesta está en la base, pero solo sistemas sabe sacarla",
+      "Preguntas simples que tardan días en contestarse",
+      "Tableros que nadie abre porque no responden lo que se pregunta",
+    ],
+    visto: "Gobierno provincial y municipios · consulta de gestiones y reclamos",
+    hicimos: "Un agente al que se le pregunta en lenguaje natural, desde el teléfono o la web. El modelo interpreta la pregunta; el sistema ejecuta solo consultas permitidas, de solo lectura, y repregunta cuando hay ambigüedad.",
+    cambia: [
+      "La respuesta llega en segundos, sin pedirle nada a sistemas",
+      "El modelo no inventa números: todo sale de consultas validadas",
+      "Cada interacción queda registrada y se evalúa",
+    ],
+    tambien: "ventas, stock, costos, cobranzas",
+    demos: ["agenteGestiones", "agenteReclamos"],
+  },
+
+  // ---------- Medir ----------
+  {
+    id: "una-persona", eje: "finanzas", caso: "costeo",
+    problema: "Los números de la empresa dependen de una persona.",
+    teSuena: [
+      "El resultado y la caja viven en la notebook de alguien",
+      "Reportes que se arman exportando y pegando del sistema",
+      "Si esa persona se toma vacaciones, no hay números",
+    ],
+    visto: "Fabricante de maquinaria para la industria alimenticia · sobre su ERP",
+    hicimos: "Llevar el modelo de costos a un sistema conectado al ERP, que se actualiza solo. Los criterios de costeo dejan de estar escondidos en fórmulas: pasan a ser reglas guardadas como dato, con el historial de cuándo cambiaron.",
+    cambia: [
+      "Los números se actualizan sin copiar ni pegar",
+      "Cada cifra se puede conciliar contra el asiento de origen",
+      "Un cambio de nombre de cuenta ya no rompe el reporte en silencio",
+    ],
+    tambien: "comercios, distribuidoras, constructoras, estudios",
+  },
+  {
+    id: "caja", eje: "finanzas", caso: "costeo",
+    problema: "El problema de caja aparece cuando ya llegó.",
+    teSuena: [
+      "Se vende bien, pero igual falta plata",
+      "El flujo de fondos se arma a fin de mes, si se arma",
+      "No está claro qué producto o cliente deja margen",
+    ],
+    visto: "Fabricante de maquinaria para la industria alimenticia · sobre su ERP",
+    hicimos: "Una vista de finanzas con la caja proyectada a 13 semanas y alertas, y una vista de rentabilidad con margen, punto de equilibrio y apalancamiento, las dos sobre los mismos datos del ERP.",
+    cambia: [
+      "El faltante se ve con semanas de anticipación",
+      "Precio, volumen y costos se simulan antes de decidir",
+      "Rentabilidad y caja salen de la misma base",
+    ],
+    tambien: "cualquier empresa que cobra y paga a plazo",
+    demos: ["costeo"],
+  },
+  {
+    id: "calidad", eje: "finanzas", caso: "cruce",
+    problema: "Tu mejor producto termina en el contrato que menos lo paga.",
+    teSuena: [
+      "Lotes de calidad superior que salen al precio estándar",
+      "Cuando aparece el cliente que paga más, ya no queda producto",
+      "La asignación se decide de memoria o en una planilla",
+    ],
+    visto: "Exportador agroindustrial · asignación de lotes a contratos",
+    hicimos: "Un motor de optimización que cruza la calidad de cada lote con lo que exige y paga cada contrato, y propone la mejor asignación. El sistema propone; la persona decide.",
+    cambia: [
+      "Se decide viendo todas las combinaciones, no de memoria",
+      "Cada asignación queda trazada, del lote al embarque",
+      "El mismo cruce aplica a granos, aceites, frutas, carnes o vinos",
+    ],
+    tambien: "exportadores, acopios, frigoríficos, bodegas",
+    demos: ["cruce"],
+  },
+
+  // ---------- Construir ----------
+  {
+    id: "areas", eje: "software", caso: "plataforma",
+    problema: "Cada área trabaja por su lado y la conducción no ve el conjunto.",
+    teSuena: [
+      "Planillas, sistemas aislados y papel, cada uno con su parte",
+      "Para ver la propia gestión hay que pedir un informe",
+      "No hay forma de saber quién cambió qué",
+    ],
+    visto: "Gobierno provincial · plataforma en uso diario por las áreas",
+    hicimos: "Un portal único donde cada área tiene su módulo y su base, con usuarios, roles y auditoría compartidos, y un resumen territorial para las autoridades: qué programas tiene cada localidad y en qué estado.",
+    cambia: [
+      "La conducción ve su gestión sin pedir informes",
+      "Cada cambio queda registrado en la auditoría",
+      "Un área nueva se suma sin interrumpir a las demás",
+    ],
+    tambien: "empresas con varias áreas o sucursales, cámaras, cooperativas",
+    demos: ["plataforma"],
+  },
+  {
+    id: "pedidos", eje: "software", caso: "reclamos",
+    problema: "Los pedidos entran por todos lados y nadie sabe en qué quedaron.",
+    teSuena: [
+      "Teléfono, WhatsApp, redes y papel al mismo tiempo",
+      "La asignación se hace a ojo",
+      "El que pidió vuelve a llamar para preguntar",
+    ],
+    visto: "Municipios · atención al vecino",
+    hicimos: "Un circuito completo: ingreso con número y QR de seguimiento, clasificación automática, detección de duplicados, asignación a cuadrillas, control de plazos y aviso al vecino. Tres portales: vecino, supervisor y técnico.",
+    cambia: [
+      "Cada pedido tiene número, responsable y plazo",
+      "El vecino sigue su reclamo sin tener que llamar",
+      "Se ven las zonas críticas y el cumplimiento por tipo",
+    ],
+    tambien: "servicio técnico, postventa, mantenimiento, mesas de ayuda",
+    demos: ["reportes", "reclamos"],
+  },
+  {
+    id: "sistema-viejo", eje: "software", caso: "cruce",
+    problema: "El sistema actual no se puede tocar, pero ya no alcanza.",
+    teSuena: [
+      "Un sistema anterior frágil que nadie se anima a modificar",
+      "La gestión real se hace en planillas al costado",
+      "Reemplazarlo de una vez es caro y riesgoso",
+    ],
+    visto: "Exportador agroindustrial · experiencia profesional del equipo",
+    hicimos: "Una capa de gestión nueva que lee el sistema anterior sin modificarlo y trabaja al lado: diez módulos, cada uno especificado y validado con el equipo antes de pasar al siguiente.",
+    cambia: [
+      "El sistema anterior sigue funcionando, sin riesgo",
+      "La gestión sale de las planillas",
+      "Más de 300 pruebas de integración sostienen cada cambio",
+    ],
+    tambien: "empresas con un ERP o un sistema a medida que ya quedó chico",
+  },
+];
+
+/* --------------------------------------------------------------------------
    Quiénes confían en nosotros. La sección se muestra sola cuando hay al menos
    un elemento. Solo clientes reales que autorizaron aparecer, con su cita
    textual: { org, logo: "files/logo-x.svg" (opcional), cita, autor, cargo }.
