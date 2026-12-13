@@ -312,17 +312,25 @@ details.more p { margin: 12px 0 0; }
 .sin-caso .actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
 /* Quiénes confían en nosotros */
-/* Confían en nosotros: una fila de logos en gris, sin cuadrícula */
-.clientes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 24px; }
-.clientes li { min-height: 96px; display: grid; place-items: center; }
-.cliente-logo { display: block; max-width: 100%; height: auto; opacity: .5; transition: opacity .3s; }
+/* Confían en nosotros: una cinta de logos en gris que se desplaza sin parar.
+   El margen va dentro de cada li (no gap) para que -50% caiga justo en el empalme. */
+.clientes-carrusel { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.clientes { list-style: none; margin: 0; padding: 0; display: flex; width: max-content; animation: cinta var(--dur, 35s) linear infinite; }
+.clientes-carrusel:hover .clientes { animation-play-state: paused; }
+.clientes li { min-height: 96px; display: grid; place-items: center; padding: 0 32px; flex: none; }
+@keyframes cinta { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .clientes { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
+  .clientes li[aria-hidden="true"] { display: none; }
+  .clientes-carrusel { -webkit-mask-image: none; mask-image: none; }
+}
+.cliente-logo { display: block; height: auto; opacity: .5; transition: opacity .3s; }
 .clientes li:hover .cliente-logo { opacity: .9; }
 :root[data-theme="dark"] .cliente-logo { filter: invert(1); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cliente-logo { filter: invert(1); } }
 .clientes:empty, .testimonios:empty { display: none; }
 .clientes + .testimonios { margin-top: 48px; }
-@media (max-width: 1000px) { .clientes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .clientes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .clientes li { min-height: 104px; } }
+@media (max-width: 640px) { .clientes li { padding: 0 20px; } }
 .testimonios { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
 .testimonio { margin: 0; border-top: 1px solid var(--line-strong); padding-top: 20px; display: grid; gap: 14px; align-content: start; }
 .testimonio img { height: 40px; width: auto; max-width: 160px; object-fit: contain; }
