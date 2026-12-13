@@ -892,7 +892,10 @@
   if (CLIENTES.length) {
     const logos = (copia) => CLIENTES.map((c) => {
       const AREA = 4200 * (c.escala || 1), w = Math.min(136, Math.sqrt(AREA * c.ar)), h = w / c.ar;
-      return `<li${copia ? ' aria-hidden="true"' : ""}><img class="cliente-logo" src="${esc(c.logo)}" alt="${copia ? "" : esc(c.nombre)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" loading="lazy" /></li>`;
+      const tam = `width="${w.toFixed(0)}" height="${h.toFixed(0)}" loading="lazy"`;
+      // La versión a color va encima, invisible, y aparece al pasar el puntero.
+      const color = c.color ? `<img class="cliente-color" src="${esc(c.color)}" alt="" ${tam} />` : "";
+      return `<li${copia ? ' aria-hidden="true"' : ""}><span class="cliente"><img class="cliente-logo" src="${esc(c.logo)}" alt="${copia ? "" : esc(c.nombre)}" ${tam} />${color}</span></li>`;
     }).join("");
     const cinta = $("#clientesGrid");
     cinta.innerHTML = logos(false) + logos(true);
