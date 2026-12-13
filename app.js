@@ -887,11 +887,16 @@
   // Logos de clientes: todos con la misma superficie, para que una marca
   // cuadrada y un logotipo ancho pesen lo mismo. El SVG es negro y el gris sale
   // de la opacidad (en oscuro se invierte); así funciona también en file://.
+  // Carrusel: la lista va dos veces seguidas y la animación corre media cinta,
+  // así el empalme no se nota. La copia queda oculta para lectores de pantalla.
   if (CLIENTES.length) {
-    $("#clientesGrid").innerHTML = CLIENTES.map((c) => {
+    const logos = (copia) => CLIENTES.map((c) => {
       const AREA = 4200 * (c.escala || 1), w = Math.min(136, Math.sqrt(AREA * c.ar)), h = w / c.ar;
-      return `<li><img class="cliente-logo" src="${esc(c.logo)}" alt="${esc(c.nombre)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" loading="lazy" /></li>`;
+      return `<li${copia ? ' aria-hidden="true"' : ""}><img class="cliente-logo" src="${esc(c.logo)}" alt="${copia ? "" : esc(c.nombre)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" loading="lazy" /></li>`;
     }).join("");
+    const cinta = $("#clientesGrid");
+    cinta.innerHTML = logos(false) + logos(true);
+    cinta.style.setProperty("--dur", `${CLIENTES.length * 5}s`);
     $("#confian").hidden = false;
   }
   if (TESTIMONIOS.length) {

@@ -694,6 +694,7 @@ const CLIENTES = [
   { nombre: "Balcami", logo: "files/clientes/balcami.svg", ar: 180.2 / 44.3 },
   { nombre: "Impro SRL", logo: "files/clientes/impro.svg", ar: 368.1 / 59.7 },
   { nombre: "AV MERCH", logo: "files/clientes/av.svg", ar: 127.3 / 75.6 },
+  { nombre: "ADC Labservice", logo: "files/clientes/adc-labservice.svg", ar: 211.2 / 340.8 },
   { nombre: "Secretaría General de Gobierno · Gobierno de la Provincia de Córdoba", logo: "files/clientes/gobierno-cordoba.svg", ar: 240.2 / 121.5, escala: 1.5 },
 ];
 
