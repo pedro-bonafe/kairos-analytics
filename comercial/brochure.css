@@ -1,0 +1,165 @@
+/* ==========================================================================
+   Brochures comerciales: hojas A4 con la línea estética de la landing.
+   El color sale de ../tokens.css (siempre tema claro, salvo la portada y el
+   cierre, que usan los valores del tema oscuro). Las medidas de las hojas van
+   en mm; el texto, en px (1px = 1/96 de pulgada, también al imprimir).
+   ========================================================================== */
+
+@page { size: A4; margin: 0; }
+
+* { box-sizing: border-box; }
+html { background: var(--surface-2); }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); font-size: 13.5px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p { margin: 0; text-wrap: balance; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+
+.label { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-2); letter-spacing: .01em; }
+.label-sm { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-3); }
+
+/* ---------- Barra de pantalla (no se imprime) ---------- */
+.barra {
+  position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px;
+}
+.barra nav { display: flex; align-items: center; gap: 16px; }
+.barra button, .barra .boton {
+  height: 38px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--line-strong);
+  background: transparent; color: var(--ink); font: 700 14px var(--font); cursor: pointer; display: inline-flex; align-items: center;
+}
+.barra .primario { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* ---------- Logo ---------- */
+.logo { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); white-space: nowrap; }
+.logo-text { font-weight: 400; color: var(--ink-2); letter-spacing: -0.01em; }
+.logo-text b { font-weight: 800; color: var(--ink); }
+
+/* ---------- Hoja ---------- */
+.hoja {
+  width: 210mm; height: 297mm; margin: 24px auto; padding: 15mm 16mm 11mm; background: var(--bg);
+  border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; position: relative;
+}
+.hoja > .label:first-child { margin-bottom: 10px; }
+.hoja.desborda { outline: 3px solid var(--bad); }
+.hoja.desborda::after { content: "El contenido no entra en la hoja"; position: absolute; top: 4px; right: 8px; font: 700 11px var(--font); color: var(--bad); }
+
+.hoja h2 { font-size: 30px; line-height: 1.08; font-weight: 800; letter-spacing: -0.035em; max-width: 150mm; }
+.hoja h3 { font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+.hoja .lead { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--ink-2); max-width: 160mm; text-wrap: pretty; }
+.hoja .sub { margin: 26px 0 12px; }
+
+/* Listas con regla superior, como .ruled de la landing */
+.cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+.regla, .numerada li { border-top: 1px solid var(--line-strong); padding: 10px 0 14px; display: flex; flex-direction: column; gap: 4px; }
+.regla b, .numerada b { font-size: 14px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+.regla span { color: var(--ink-2); font-size: 12.5px; }
+
+/* Celda del mosaico como viñeta */
+.suena { margin-bottom: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; }
+.suena li, .preguntas li { position: relative; padding-left: 20px; font-size: 14px; line-height: 1.4; }
+.suena li::before, .preguntas li::before {
+  content: ""; position: absolute; left: 0; top: .32em; width: 10px; height: 10px; border-radius: 1px; background: var(--gradient);
+}
+
+/* Bloque gris (como .section-alt) que se apoya al pie de la hoja */
+.bloque-alt { margin-top: auto; background: var(--bg-alt); border-top: 2px solid transparent; border-image: var(--gradient-x) 1; padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 10px; }
+.bloque-alt > p { color: var(--ink-2); font-size: 13px; }
+.bloque-alt > p.label-sm { font-size: 9.5px; color: var(--ink-3); }
+.bloque-alt .cols-3, .bloque-alt .cols-2 { margin-top: 4px; }
+.hoja > .bloque-alt + .pie { margin-top: 14px; }
+
+/* ---------- Portada (tema oscuro) ---------- */
+.portada, .cta {
+  --bg: #07080c; --bg-alt: #0c0e14; --surface-2: #12141c; --ink: #ffffff; --ink-2: #b3b8c7; --ink-3: #8b91a3;
+  --line: #1c1f29; --line-strong: #3a3f4d; --g1: #7a6dff;
+  background: var(--bg); color: var(--ink);
+}
+.portada { padding: 14mm 16mm 12mm; border-color: var(--bg); }
+.portada .top { display: flex; justify-content: space-between; align-items: center; }
+.portada-texto { margin-top: 18mm; display: flex; flex-direction: column; gap: 16px; }
+.portada h1 { font-size: 50px; line-height: 1.02; font-weight: 800; letter-spacing: -0.045em; max-width: 165mm; }
+.lema { font-size: 18px; line-height: 1.4; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); max-width: 130mm; }
+.portada-grafico { margin: auto 0 0; padding-top: 8mm; }
+.mosaico { display: block; width: 100%; height: auto; max-height: 138mm; }
+.mosaico .off { fill: var(--surface-2); }
+.mosaico .eje path { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; }
+.mosaico .eje polygon { fill: var(--ink-3); }
+.portada-grafico figcaption { display: flex; justify-content: space-between; margin-top: 6px; color: var(--ink-3); }
+.portada-pie { margin-top: 10mm; padding-top: 12px; border-top: 1px solid var(--line-strong); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.miradas-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.miradas-chips li { border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 3px 8px; }
+
+/* ---------- Qué hacemos ---------- */
+.frentes { margin-top: 14px; }
+.hoja .numerada { margin-top: 6px; }
+.frentes > li { display: grid; grid-template-columns: 44mm 1fr; gap: 18px; border-top: 1px solid var(--line-strong); padding: 20px 0 22px; }
+.frente-verbo { display: flex; flex-direction: column; gap: 4px; }
+.frente-verbo > span:last-child { font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -0.05em; }
+.frente-texto { display: flex; flex-direction: column; gap: 6px; }
+.frente-texto > b { font-size: 16px; letter-spacing: -0.015em; }
+.frente-texto p { color: var(--ink-2); font-size: 12.5px; text-wrap: pretty; }
+.frente-texto .rubro { color: var(--ink); border-left: 2px solid transparent; border-image: var(--gradient) 1; padding: 1px 0 1px 10px; }
+.frente-texto .rubro .label { display: block; margin-bottom: 1px; }
+.frente-texto .significa { color: var(--ink); }
+.nota-cierre { margin-top: auto; border-top: 2px solid transparent; border-image: var(--gradient-x) 1; padding-top: 14px; font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); max-width: 165mm; }
+.nota-cierre + .pie { margin-top: 22px; }
+.preguntas { background: var(--bg-alt); border-top: 2px solid transparent; border-image: var(--gradient-x) 1; padding: 18px 20px 18px; }
+.preguntas h3 { margin: 6px 0 12px; }
+.preguntas ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 28px; }
+.preguntas li { font-weight: 700; font-size: 13.5px; }
+.empezamos { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line-strong); display: flex; flex-direction: column; gap: 8px; }
+.empezamos > p { color: var(--ink-2); font-size: 13px; max-width: 165mm; }
+.empezamos + .pie { margin-top: 18px; }
+
+/* ---------- Por qué nosotros ---------- */
+.miradas { margin-top: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.miradas li { border-top: 1px solid var(--line-strong); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.miradas b { font-size: 14px; line-height: 1.25; }
+.miradas li > span:last-child { color: var(--ink-2); font-size: 12px; }
+.celda { width: 22px; height: 22px; border-radius: 2px; background: var(--gradient); background-size: 400% 400%; background-position: calc(var(--i) * 33%) 50%; margin-bottom: 4px; }
+.somos { margin-top: 18px; font-size: 13.5px; color: var(--ink); font-weight: 500; max-width: 165mm; text-wrap: pretty; }
+
+/* ---------- Cómo trabajamos ---------- */
+.pasos { margin-top: 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; position: relative; }
+.pasos li { border-top: 2px solid transparent; border-image: var(--gradient-x) 1; padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+.pasos b { font-size: 15px; }
+.pasos li > span:last-child { color: var(--ink-2); font-size: 12px; }
+.faq .regla { padding-bottom: 10px; }
+.confian { margin-top: 18px; }
+.logos { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; }
+.logos img { display: block; opacity: .55; }
+.cta { margin: auto -16mm -11mm; padding: 14mm 16mm 9mm; display: flex; flex-direction: column; gap: 10px; }
+.cta h2 { font-size: 28px; }
+.cta p { color: var(--ink-2); font-size: 14px; }
+.cta-links { margin-top: 6px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.cta .btn { height: 42px; padding: 0 18px; border-radius: var(--radius); background: var(--ink); color: var(--bg); font: 700 15px var(--font); display: inline-flex; align-items: center; gap: 8px; }
+.cta + .pie { display: none; }
+
+/* ---------- Pie de cada hoja ---------- */
+.pie { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); }
+.pie .logo { font-size: 12px; font-family: var(--font); }
+
+/* ---------- Índice de brochures ---------- */
+.indice-pag { max-width: 880px; margin: 0 auto; padding: 48px 24px 80px; background: var(--bg); min-height: 100vh; }
+.indice-pag h1 { font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.04em; margin: 32px 0 12px; }
+.indice-pag > p { color: var(--ink-2); font-size: 16px; max-width: 620px; }
+#indice { margin-top: 32px; }
+#indice li { border-top: 1px solid var(--line-strong); display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+#indice li:last-child { border-bottom: 1px solid var(--line-strong); }
+#indice li > a:first-child { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 18px 0; }
+#indice b { font-size: 20px; letter-spacing: -0.02em; }
+#indice li > a:first-child > span:last-child { color: var(--ink-2); }
+#indice li > a:first-child:hover b { text-decoration: underline; text-underline-offset: 4px; }
+
+@media print {
+  html { background: none; }
+  .barra { display: none; }
+  .hoja { margin: 0; border: 0; break-after: page; }
+  .hoja:last-child { break-after: auto; }
+  .hoja.desborda { outline: 0; }
+  .hoja.desborda::after { content: none; }
+}
