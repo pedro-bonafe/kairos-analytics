@@ -324,8 +324,18 @@ details.more p { margin: 12px 0 0; }
   .clientes li[aria-hidden="true"] { display: none; }
   .clientes-carrusel { -webkit-mask-image: none; mask-image: none; }
 }
-.cliente-logo { display: block; height: auto; opacity: .5; transition: opacity .3s; }
+/* Al pasar el puntero el logo toma sus colores reales, como las fotos del equipo:
+   la versión a color está encima y aparece con un fundido. Sin versión a color,
+   el gris solo se oscurece. En oscuro, la versión a color va sobre una placa clara
+   para que los logos azules y negros se lean. */
+.cliente { position: relative; display: block; }
+.cliente-logo { display: block; height: auto; opacity: .5; transition: opacity .5s; }
+.cliente-color { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; border-radius: 4px; }
 .clientes li:hover .cliente-logo { opacity: .9; }
+.clientes li:hover .cliente-color { opacity: 1; }
+.clientes li:hover .cliente:has(.cliente-color) .cliente-logo { opacity: 0; }
+:root[data-theme="dark"] .cliente-color { background: #fff; box-shadow: 0 0 0 8px #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cliente-color { background: #fff; box-shadow: 0 0 0 8px #fff; } }
 :root[data-theme="dark"] .cliente-logo { filter: invert(1); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cliente-logo { filter: invert(1); } }
 .clientes:empty, .testimonios:empty { display: none; }
